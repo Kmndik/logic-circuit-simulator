@@ -7,6 +7,7 @@
 #include <QWheelEvent>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QScrollBar>
 
 class Canvas : public QGraphicsView
 {

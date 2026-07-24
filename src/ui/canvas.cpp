@@ -124,6 +124,7 @@ void Canvas::mouseMoveEvent(QMouseEvent *event)
     emit mousePositionChanged(scenePos);
 
     if (m_isDragging) {
+        // Handle panning
         QPointF delta = mapToScene(event->pos()) - mapToScene(m_lastMousePos);
         horizontalScrollBar()->setValue(horizontalScrollBar()->value() - delta.x());
         verticalScrollBar()->setValue(verticalScrollBar()->value() - delta.y());
