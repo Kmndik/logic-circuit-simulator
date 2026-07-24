@@ -17,4 +17,24 @@ Pin::Pin(const QString &name, PinType type, Component *parent)
     setFlag(QGraphicsItem::ItemSendsScenePositionChanges);
 }
 
-ta
+void Pin::setState(LogicState state)
+{
+    if (m_state != state) {
+        m_state = state;
+        emit stateChanged(state);
+        update();
+    }
+}
+
+void Pin::setRelativePosition(const QPointF &pos)
+{
+    prepareGeometryChange();
+    m_relativePos = pos;
+    setPos(pos);
+}
+
+QRectF Pin::boundingRect() const
+{
+    return QRectF(-PIN_HOVER_RADIUS, -PIN_HOVER_RADIUS,
+                  PIN_HOVER_RADIUS * 2, PIN_HOVER_RADIUS * 2);
+}
