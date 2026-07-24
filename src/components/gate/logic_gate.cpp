@@ -115,3 +115,16 @@ void LogicGate::updateLogic()
             pin->setState(output);
     }
 }
+
+void LogicGate::drawComponent(QPainter *painter) {
+    painter->setPen(QPen(Qt::black, 2));
+    painter->setBrush(QColor(255, 250, 230));
+
+    QPainterPath path;
+
+    qreal w = m_width / 2;
+    qreal h = m_height / 2;
+
+    switch (m_gateType) {
+    }
+}
