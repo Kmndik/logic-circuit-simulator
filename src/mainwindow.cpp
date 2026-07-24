@@ -37,13 +37,11 @@ void MainWindow::setupUI()
     canvas->setGridSize(gridSize);
     canvas->setSnapToGrid(snapToGrid);
     canvas->showGridLines(showGrid);
-
     setCentralWidget(canvas);
 }
 
 void MainWindow::createMenus()
 {
-    // File Menu
     fileMenu = menuBar()->addMenu("&File");
 
     QAction *newAction = fileMenu->addAction("&New Project");
@@ -153,7 +151,6 @@ void MainWindow::createStatusBar()
 
     statusBar->addPermanentWidget(new QLabel("|"));
 
-    // Grid info
     QLabel *gridInfo = new QLabel("Grid: 20px");
     statusBar->addPermanentWidget(gridInfo);
 }
@@ -181,7 +178,6 @@ void MainWindow::createComponentLibrary()
 
     for (const QString &comp : components) {
         QListWidgetItem *item = new QListWidgetItem(comp);
-        // item->setIcon(QIcon(":/icons/" + comp.toLower() + ".png"));
         componentList->addItem(item);
     }
 
@@ -207,17 +203,6 @@ void MainWindow::connectSignals()
     connect(canvas, &Canvas::zoomChanged, this, &MainWindow::updateZoomLabel);
 }
 
-void MainWindow::updatePositionLabel(const QPointF &pos)
-{
-    positionLabel->setText(QString("Position: (%1, %2)").arg(pos.x()).arg(pos.y()));
-}
-
-void MainWindow::updateZoomLabel(qreal zoom)
-{
-    zoomLabel->setText(QString("Zoom: %1%").arg(static_cast<int>(zoom * 100)));
-}
-
-// Slot implementations
 void MainWindow::onNewProject()
 {
     QMessageBox::StandardButton reply = QMessageBox::question(
@@ -304,4 +289,14 @@ void MainWindow::toggleSnapToGrid()
 {
     snapToGrid = !snapToGrid;
     canvas->setSnapToGrid(snapToGrid);
+}
+
+void MainWindow::updatePositionLabel(const QPointF &pos)
+{
+    positionLabel->setText(QString("Position: (%1, %2)").arg(pos.x()).arg(pos.y()));
+}
+
+void MainWindow::updateZoomLabel(qreal zoom)
+{
+    zoomLabel->setText(QString("Zoom: %1%").arg(static_cast<int>(zoom * 100)));
 }
