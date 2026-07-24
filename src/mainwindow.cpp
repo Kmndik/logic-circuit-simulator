@@ -15,6 +15,7 @@ MainWindow::MainWindow(QWidget *parent)
     setWindowTitle("Logic Circuit Simulator");
     setMinimumSize(1200, 800);
     setupUI();
+    createMenus();
 }
 
 MainWindow::~MainWindow()
@@ -32,4 +33,81 @@ void MainWindow::setupUI()
     canvas->showGridLines(showGrid);
 
     setCentralWidget(canvas);
+}
+
+void MainWindow::createMenus()
+{
+    // File Menu
+    fileMenu = menuBar()->addMenu("&File");
+
+    QAction *newAction = fileMenu->addAction("&New Project");
+    newAction->setShortcut(QKeySequence::New);
+    connect(newAction, &QAction::triggered, this, &MainWindow::onNewProject);
+
+    QAction *openAction = fileMenu->addAction("&Open Project");
+    openAction->setShortcut(QKeySequence::Open);
+    connect(openAction, &QAction::triggered, this, &MainWindow::onOpenProject);
+
+    QAction *saveAction = fileMenu->addAction("&Save Project");
+    saveAction->setShortcut(QKeySequence::Save);
+    connect(saveAction, &QAction::triggered, this, &MainWindow::onSaveProject);
+
+    QAction *saveAsAction = fileMenu->addAction("Save &As");
+    saveAsAction->setShortcut(QKeySequence::SaveAs);
+    connect(saveAsAction, &QAction::triggered, this, &MainWindow::onSaveAsProject);
+
+    fileMenu->addSeparator();
+
+    QAction *exitAction = fileMenu->addAction("E&xit");
+    exitAction->setShortcut(QKeySequence::Quit);
+    connect(exitAction, &QAction::triggered, this, &MainWindow::onExit);
+
+    editMenu = menuBar()->addMenu("&Edit");
+
+    QAction *undoAction = editMenu->addAction("&Undo");
+    undoAction->setShortcut(QKeySequence::Undo);
+    connect(undoAction, &QAction::triggered, this, &MainWindow::onUndo);
+
+    QAction *redoAction = editMenu->addAction("&Redo");
+    redoAction->setShortcut(QKeySequence::Redo);
+    connect(redoAction, &QAction::triggered, this, &MainWindow::onRedo);
+
+    editMenu->addSeparator();
+    editMenu->addAction("Cu&t");
+    editMenu->addAction("&Copy");
+    editMenu->addAction("&Paste");
+    editMenu->addAction("&Delete");
+
+    viewMenu = menuBar()->addMenu("&View");
+
+    QAction *zoomInAction = viewMenu->addAction("Zoom &In");
+    zoomInAction->setShortcut(QKeySequence::ZoomIn);
+    connect(zoomInAction, &QAction::triggered, this, &MainWindow::onZoomIn);
+
+    QAction *zoomOutAction = viewMenu->addAction("Zoom &Out");
+    zoomOutAction->setShortcut(QKeySequence::ZoomOut);
+    connect(zoomOutAction, &QAction::triggered, this, &MainWindow::onZoomOut);
+
+    QAction *zoomResetAction = viewMenu->addAction("&Reset Zoom");
+    zoomResetAction->setShortcut(Qt::CTRL | Qt::Key_0);
+    connect(zoomResetAction, &QAction::triggered, this, &MainWindow::onZoomReset);
+
+    viewMenu->addSeparator();
+
+    QAction *gridAction = viewMenu->addAction("Show &Grid");
+    gridAction->setCheckable(true);
+    gridAction->setChecked(showGrid);
+    gridAction->setShortcut(Qt::Key_G);
+    connect(gridAction, &QAction::toggled, this, &MainWindow::toggleGrid);
+
+    QAction *snapAction = viewMenu->addAction("Snap to &Grid");
+    snapAction->setCheckable(true);
+    snapAction->setChecked(snapToGrid);
+    snapAction->setShortcut(Qt::Key_S);
+    connect(snapAction, &QAction::toggled, this, &MainWindow::toggleSnapToGrid);
+
+    simulateMenu = menuBar()->addMenu("&Simulate");
+    simulateMenu->addAction("&Run");
+    simulateMenu->addAction("&Pause");
+    simulateMenu->addAction("&Stop");
 }
