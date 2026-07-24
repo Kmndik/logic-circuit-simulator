@@ -52,3 +52,57 @@ void LogicGate::setupPins()
     }
 }
 
+LogicState LogicGate::computeOutput()
+{
+    QList<LogicState> inputs;
+
+    for (Pin *pin : m_pins) {
+        if (pin->type() == PinType::INPUT)
+            inputs.append(pin->state());
+    }
+
+    for (LogicState s : inputs) {
+        if (s == LogicState::UNDEFINED)
+            return LogicState::UNDEFINED;
+    }
+
+    bool result = false;
+
+    switch (m_gateType) {
+        case AND:
+            result = (inputs[0] == LogicState::HIGH) &&
+                     (inputs[1] == LogicState::HIGH);
+            break;
+
+        case OR:
+            result = (inputs[0] == LogicState::HIGH) ||
+                     (inputs[1] == LogicState::HIGH);
+            break;
+
+        case NOT:
+            result = (inputs[0] == LogicState::LOW);
+            break;
+
+        case XOR:
+            result = (inputs[0] != inputs[1]) &&
+                     (inputs[0] != LogicState::UNDEFINED);
+            break;
+
+        case NAND:
+            result = !((inputs[0] == LogicState::HIGH) &&
+                       (inputs[1] == LogicState::HIGH));
+            break;
+
+        case NOR:
+            result = !((inputs[0] == LogicState::HIGH) ||
+                       (inputs[1] == LogicState::HIGH));
+            break;
+
+        case XNOR:
+            result = (inputs[0] == inputs[1]);
+            break;
+    }
+
+    return result ? LogicState::HIGH : LogicState::LOW;
+}
+
