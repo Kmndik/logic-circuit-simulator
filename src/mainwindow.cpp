@@ -14,8 +14,22 @@ MainWindow::MainWindow(QWidget *parent)
 {
     setWindowTitle("Logic Circuit Simulator");
     setMinimumSize(1200, 800);
+    setupUI();
 }
 
 MainWindow::~MainWindow()
 {
+}
+
+void MainWindow::setupUI()
+{
+    scene = new QGraphicsScene(this);
+    scene->setSceneRect(-5000, -5000, 10000, 10000);
+
+    canvas = new Canvas(scene, this);
+    canvas->setGridSize(gridSize);
+    canvas->setSnapToGrid(snapToGrid);
+    canvas->showGridLines(showGrid);
+
+    setCentralWidget(canvas);
 }
