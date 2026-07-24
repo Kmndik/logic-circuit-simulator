@@ -35,30 +35,26 @@ void Component::setName(const QString &name)
 Pin* Component::pinByName(const QString &name) const
 {
     for (Pin *pin : m_pins) {
-        if (pin->name() == name)
+        if (pin->name() == name) {
             return pin;
+        }
     }
     return nullptr;
 }
 
-void Component::setSelected(bool selected)
-{
-    m_selected = selected;
-    update();
-}
-
 void Component::rotate(int degrees)
 {
+    // فقط مضارب 90
     int normalized = (degrees % 360 + 360) % 360;
-    if (normalized % 90 != 0)
-        return;
+    if (normalized % 90 != 0) return;
 
     prepareGeometryChange();
     m_rotation = normalized;
     update();
 
-    if (scene())
+    if (scene()) {
         scene()->update();
+    }
 }
 
 void Component::mirrorHorizontal()
@@ -78,17 +74,20 @@ void Component::mirrorVertical()
 void Component::snapToGrid(int gridSize)
 {
     QPointF currentPos = pos();
-
     qreal snappedX = qRound(currentPos.x() / gridSize) * gridSize;
     qreal snappedY = qRound(currentPos.y() / gridSize) * gridSize;
-
     setPos(snappedX, snappedY);
+}
+
+void Component::setSelected(bool selected)
+{
+    m_selected = selected;
+    update();
 }
 
 QJsonObject Component::toJson() const
 {
     QJsonObject obj;
-
     obj["name"] = m_name;
     obj["type"] = m_type;
     obj["x"] = pos().x();
@@ -96,7 +95,6 @@ QJsonObject Component::toJson() const
     obj["rotation"] = m_rotation;
     obj["mirroredH"] = m_mirroredH;
     obj["mirroredV"] = m_mirroredV;
-
     return obj;
 }
 
@@ -104,9 +102,7 @@ void Component::fromJson(const QJsonObject &json)
 {
     m_name = json["name"].toString();
     m_type = static_cast<ComponentType>(json["type"].toInt());
-
     setPos(json["x"].toDouble(), json["y"].toDouble());
-
     m_rotation = json["rotation"].toInt();
     m_mirroredH = json["mirroredH"].toBool();
     m_mirroredV = json["mirroredV"].toBool();
@@ -115,37 +111,29 @@ void Component::fromJson(const QJsonObject &json)
 QRectF Component::boundingRect() const
 {
     qreal extra = 5.0;
-
-    return QRectF(
-            -m_width / 2 - extra,
-            -m_height / 2 - extra,
-            m_width + extra * 2,
-            m_height + extra * 2
-    );
+    return QRectF(-m_width / 2 - extra, -m_height / 2 - extra,
+                  m_width + extra * 2, m_height + extra * 2);
 }
 
 QPainterPath Component::shape() const
 {
     QPainterPath path;
-
     path.addRect(boundingRect());
-
     return path;
 }
 
-void Component::paint(QPainter *painter,
-                      const QStyleOptionGraphicsItem *option,
-                      QWidget *) {
+void Component::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
+{
     painter->setRenderHint(QPainter::Antialiasing);
 
     painter->save();
 
-    if (m_mirroredH)
+    if (m_mirroredH) {
         painter->scale(-1, 1);
-
-    if (m_mirroredV)
+    }
+    if (m_mirroredV) {
         painter->scale(1, -1);
-
+    }
     painter->rotate(m_rotation);
 
     drawComponent(painter);
@@ -153,29 +141,20 @@ void Component::paint(QPainter *painter,
     painter->restore();
 
     if (m_selected || (option->state & QStyle::State_Selected)) {
-
-        painter->setPen(QPen(QColor(0,120,215),2,Qt::DashLine));
+        painter->setPen(QPen(QColor(0, 120, 215), 2, Qt::DashLine));
         painter->setBrush(Qt::NoBrush);
-
-        painter->drawRect(boundingRect().adjusted(2,2,-2,-2));
-
+        painter->drawRect(boundingRect().adjusted(2, 2, -2, -2));
     }
 
+    // رسم نام قطعه
     painter->setPen(Qt::black);
-
     QFont font = painter->font();
-
     font.setPointSize(8);
-
     painter->setFont(font);
 
     QRectF textRect = boundingRect();
-
-    textRect.moveTop(boundingRect().bottom()+2);
-
-    painter->drawText(textRect,
-                      Qt::AlignHCenter | Qt::AlignTop,
-                      m_name);
+    textRect.moveTop(boundingRect().bottom() + 2);
+    painter->drawText(textRect, Qt::AlignHCenter | Qt::AlignTop, m_name);
 }
 
 void Component::addPin(Pin *pin)
