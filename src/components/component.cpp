@@ -46,3 +46,31 @@ void Component::setSelected(bool selected)
     m_selected = selected;
     update();
 }
+
+void Component::rotate(int degrees)
+{
+    int normalized = (degrees % 360 + 360) % 360;
+    if (normalized % 90 != 0)
+        return;
+
+    prepareGeometryChange();
+    m_rotation = normalized;
+    update();
+
+    if (scene())
+        scene()->update();
+}
+
+void Component::mirrorHorizontal()
+{
+    prepareGeometryChange();
+    m_mirroredH = !m_mirroredH;
+    update();
+}
+
+void Component::mirrorVertical()
+{
+    prepareGeometryChange();
+    m_mirroredV = !m_mirroredV;
+    update();
+}
