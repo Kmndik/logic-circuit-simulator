@@ -1,12 +1,19 @@
 #include <QApplication>
 #include "mainwindow.h"
 
-int main(int argc, char *argv[]) {
+int main(int argc, char *argv[])
+{
     QApplication app(argc, argv);
 
+    // Set application info
+    QApplication::setApplicationName("Logic Circuit Simulator");
+    QApplication::setApplicationVersion("1.0.0");
+    QApplication::setOrganizationName("University Project");
+
+    // Set style
+    QApplication::setStyle("Fusion");
+
     MainWindow window;
-    window.setWindowTitle("Circuit Simulator");
-    window.resize(1200, 800);
     window.show();
 
     return app.exec();
