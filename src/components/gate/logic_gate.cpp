@@ -155,3 +155,12 @@ QJsonObject LogicGate::toJson() const
 
     return obj;
 }
+
+void LogicGate::fromJson(const QJsonObject &json)
+{
+    Component::fromJson(json);
+
+    m_gateType = static_cast<GateType>(json["gateType"].toInt());
+
+    setupPins();
+}
