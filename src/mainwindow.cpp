@@ -14,9 +14,11 @@ MainWindow::MainWindow(QWidget *parent)
 {
     setWindowTitle("Logic Circuit Simulator");
     setMinimumSize(1200, 800);
+
     setupUI();
     createMenus();
     createToolBar();
+    createStatusBar();
 }
 
 MainWindow::~MainWindow()
@@ -131,4 +133,24 @@ void MainWindow::createToolBar()
     mainToolBar->addAction(QIcon(":/icons/zoom-in.png"), "Zoom In");
     mainToolBar->addAction(QIcon(":/icons/zoom-out.png"), "Zoom Out");
     mainToolBar->addAction(QIcon(":/icons/zoom-fit.png"), "Fit");
+}
+
+void MainWindow::createStatusBar()
+{
+    statusBar = new QStatusBar(this);
+    setStatusWidget(statusBar);
+
+    positionLabel = new QLabel("Position: (0, 0)");
+    statusBar->addWidget(positionLabel);
+
+    statusBar->addPermanentWidget(new QLabel("|"));
+
+    zoomLabel = new QLabel("Zoom: 100%");
+    statusBar->addPermanentWidget(zoomLabel);
+
+    statusBar->addPermanentWidget(new QLabel("|"));
+
+    // Grid info
+    QLabel *gridInfo = new QLabel("Grid: 20px");
+    statusBar->addPermanentWidget(gridInfo);
 }
