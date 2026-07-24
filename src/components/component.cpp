@@ -112,3 +112,24 @@ void Component::fromJson(const QJsonObject &json)
     m_mirroredV = json["mirroredV"].toBool();
 }
 
+QRectF Component::boundingRect() const
+{
+    qreal extra = 5.0;
+
+    return QRectF(
+            -m_width / 2 - extra,
+            -m_height / 2 - extra,
+            m_width + extra * 2,
+            m_height + extra * 2
+    );
+}
+
+QPainterPath Component::shape() const
+{
+    QPainterPath path;
+
+    path.addRect(boundingRect());
+
+    return path;
+}
+
