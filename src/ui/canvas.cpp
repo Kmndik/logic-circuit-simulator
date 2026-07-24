@@ -116,3 +116,23 @@ void Canvas::wheelEvent(QWheelEvent *event)
 
     }
 }
+
+void Canvas::mouseMoveEvent(QMouseEvent *event)
+{
+    QPointF scenePos=mapToScene(event->pos());
+
+    emit mousePositionChanged(scenePos);
+
+    if(m_isDragging){
+
+        QPointF delta=mapToScene(event->pos())-mapToScene(m_lastMousePos);
+
+        horizontalScrollBar()->setValue(horizontalScrollBar()->value()-delta.x());
+        verticalScrollBar()->setValue(verticalScrollBar()->value()-delta.y());
+
+        m_lastMousePos=event->pos();
+
+    }
+
+    QGraphicsView::mouseMoveEvent(event);
+}
