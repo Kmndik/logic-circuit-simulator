@@ -139,7 +139,7 @@ void MainWindow::createToolBar()
 void MainWindow::createStatusBar()
 {
     statusBar = new QStatusBar(this);
-    setStatusWidget(statusBar);
+    setStatusBar(statusBar);
 
     positionLabel = new QLabel("Position: (0, 0)");
     statusBar->addWidget(positionLabel);
