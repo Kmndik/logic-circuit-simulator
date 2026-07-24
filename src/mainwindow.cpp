@@ -16,6 +16,7 @@ MainWindow::MainWindow(QWidget *parent)
     setMinimumSize(1200, 800);
     setupUI();
     createMenus();
+    createToolBar();
 }
 
 MainWindow::~MainWindow()
@@ -110,4 +111,24 @@ void MainWindow::createMenus()
     simulateMenu->addAction("&Run");
     simulateMenu->addAction("&Pause");
     simulateMenu->addAction("&Stop");
+}
+
+void MainWindow::createToolBar()
+{
+    mainToolBar = addToolBar("Main Toolbar");
+    mainToolBar->setMovable(true);
+    mainToolBar->setIconSize(QSize(24, 24));
+
+    mainToolBar->addAction(QIcon(":/icons/new.png"), "New");
+    mainToolBar->addAction(QIcon(":/icons/open.png"), "Open");
+    mainToolBar->addAction(QIcon(":/icons/save.png"), "Save");
+    mainToolBar->addSeparator();
+
+    mainToolBar->addAction(QIcon(":/icons/undo.png"), "Undo");
+    mainToolBar->addAction(QIcon(":/icons/redo.png"), "Redo");
+    mainToolBar->addSeparator();
+
+    mainToolBar->addAction(QIcon(":/icons/zoom-in.png"), "Zoom In");
+    mainToolBar->addAction(QIcon(":/icons/zoom-out.png"), "Zoom Out");
+    mainToolBar->addAction(QIcon(":/icons/zoom-fit.png"), "Fit");
 }
