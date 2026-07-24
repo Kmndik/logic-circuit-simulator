@@ -94,3 +94,12 @@ void Pin::hoverEnterEvent(QGraphicsSceneHoverEvent *event)
     update();
     QGraphicsObject::hoverEnterEvent(event);
 }
+
+void Pin::hoverLeaveEvent(QGraphicsSceneHoverEvent *event)
+{
+    m_isMouseOver = false;
+    setCursor(Qt::ArrowCursor);
+    emit unhovered();
+    update();
+    QGraphicsObject::hoverLeaveEvent(event);
+}
