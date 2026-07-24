@@ -166,3 +166,30 @@ void Canvas::mouseReleaseEvent(QMouseEvent *event)
 
     QGraphicsView::mouseReleaseEvent(event);
 }
+
+void Canvas::keyPressEvent(QKeyEvent *event)
+{
+    switch(event->key()){
+
+        case Qt::Key_Delete:
+            break;
+
+        case Qt::Key_Z:
+
+            if(event->modifiers()&Qt::ControlModifier){
+
+                if(event->modifiers()&Qt::ShiftModifier)
+                    redo();
+                else
+                    undo();
+
+            }
+
+            break;
+
+        default:
+
+            QGraphicsView::keyPressEvent(event);
+
+    }
+}
