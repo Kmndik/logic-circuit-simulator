@@ -146,3 +146,12 @@ void LogicGate::drawComponent(QPainter *painter) {
 
     }
 }
+
+QJsonObject LogicGate::toJson() const
+{
+    QJsonObject obj = Component::toJson();
+
+    obj["gateType"] = m_gateType;
+
+    return obj;
+}
