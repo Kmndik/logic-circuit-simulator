@@ -193,3 +193,39 @@ void Canvas::keyPressEvent(QKeyEvent *event)
 
     }
 }
+
+void Canvas::drawBackground(QPainter *painter, const QRectF &rect)
+{
+    QGraphicsView::drawBackground(painter, rect);
+
+    if (!m_showGrid)
+        return;
+
+    painter->save();
+
+    // Draw grid
+    QPen gridPen(QColor(200, 200, 200), 1);
+    painter->setPen(gridPen);
+
+    // Calculate visible grid area
+    int left = static_cast<int>(rect.left());
+    int top = static_cast<int>(rect.top());
+    int right = static_cast<int>(rect.right());
+    int bottom = static_cast<int>(rect.bottom());
+
+    // Adjust to grid
+    left = left - (left % m_gridSize);
+    top = top - (top % m_gridSize);
+
+    // Draw vertical lines
+    for (int x = left; x <= right; x += m_gridSize) {
+        painter->drawLine(x, top, x, bottom);
+    }
+
+    // Draw horizontal lines
+    for (int y = top; y <= bottom; y += m_gridSize) {
+        painter->drawLine(left, y, right, y);
+    }
+
+    painter->restore();
+}
