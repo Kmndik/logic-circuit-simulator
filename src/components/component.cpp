@@ -74,3 +74,41 @@ void Component::mirrorVertical()
     m_mirroredV = !m_mirroredV;
     update();
 }
+
+void Component::snapToGrid(int gridSize)
+{
+    QPointF currentPos = pos();
+
+    qreal snappedX = qRound(currentPos.x() / gridSize) * gridSize;
+    qreal snappedY = qRound(currentPos.y() / gridSize) * gridSize;
+
+    setPos(snappedX, snappedY);
+}
+
+QJsonObject Component::toJson() const
+{
+    QJsonObject obj;
+
+    obj["name"] = m_name;
+    obj["type"] = m_type;
+    obj["x"] = pos().x();
+    obj["y"] = pos().y();
+    obj["rotation"] = m_rotation;
+    obj["mirroredH"] = m_mirroredH;
+    obj["mirroredV"] = m_mirroredV;
+
+    return obj;
+}
+
+void Component::fromJson(const QJsonObject &json)
+{
+    m_name = json["name"].toString();
+    m_type = static_cast<ComponentType>(json["type"].toInt());
+
+    setPos(json["x"].toDouble(), json["y"].toDouble());
+
+    m_rotation = json["rotation"].toInt();
+    m_mirroredH = json["mirroredH"].toBool();
+    m_mirroredV = json["mirroredV"].toBool();
+}
+
