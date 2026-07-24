@@ -66,5 +66,22 @@ void Pin::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *) 
             fillColor = QColor(150, 150, 150);
             break;
     }
-// TODO : the code is incomplete
+    if (m_isMouseOver) {
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(QColor(255, 255, 0, 100));
+        painter->drawEllipse(QPointF(0, 0), PIN_HOVER_RADIUS, PIN_HOVER_RADIUS);
+    }
+
+    painter->setPen(QPen(Qt::black, 1.5));
+    painter->setBrush(fillColor);
+    painter->drawEllipse(QPointF(0, 0), PIN_RADIUS, PIN_RADIUS);
+
+    if (m_type == PinType::INPUT) {
+        painter->setPen(QPen(Qt::white, 1));
+        painter->drawLine(-2, 0, 2, 0);
+    } else if (m_type == PinType::OUTPUT) {
+        painter->setPen(QPen(Qt::white, 1.5));
+        painter->drawLine(-2, -2, 2, 2);
+        painter->drawLine(-2, 2, 2, -2);
+    }
 }
