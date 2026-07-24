@@ -38,3 +38,15 @@ QRectF Pin::boundingRect() const
     return QRectF(-PIN_HOVER_RADIUS, -PIN_HOVER_RADIUS,
                   PIN_HOVER_RADIUS * 2, PIN_HOVER_RADIUS * 2);
 }
+
+void Pin::connectWire(Wire *wire)
+{
+    if (wire && !m_connectedWires.contains(wire)) {
+        m_connectedWires.append(wire);
+    }
+}
+
+void Pin::disconnectWire(Wire *wire)
+{
+    m_connectedWires.removeAll(wire);
+}
