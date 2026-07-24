@@ -106,3 +106,12 @@ LogicState LogicGate::computeOutput()
     return result ? LogicState::HIGH : LogicState::LOW;
 }
 
+void LogicGate::updateLogic()
+{
+    LogicState output = computeOutput();
+
+    for (Pin *pin : m_pins) {
+        if (pin->type() == PinType::OUTPUT)
+            pin->setState(output);
+    }
+}
