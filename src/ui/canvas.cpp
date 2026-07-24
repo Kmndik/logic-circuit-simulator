@@ -100,3 +100,19 @@ void Canvas::redo()
 {
     qDebug()<<"Redo called";
 }
+
+void Canvas::wheelEvent(QWheelEvent *event)
+{
+    if(event->modifiers() & Qt::ControlModifier){
+
+        if(event->angleDelta().y()>0)
+            zoomIn();
+        else
+            zoomOut();
+
+    }else{
+
+        QGraphicsView::wheelEvent(event);
+
+    }
+}
