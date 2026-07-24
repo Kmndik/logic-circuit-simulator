@@ -136,7 +136,7 @@ void Canvas::mouseMoveEvent(QMouseEvent *event)
 void Canvas::mousePressEvent(QMouseEvent *event)
 {
     if (event->button() == Qt::MiddleButton ||
-        (event->button() == Qt::LeftButton && event->modifiers() & Qt::SpaceBar)) {
+        (event->button() == Qt::LeftButton && m_spacePressed)) {
         m_isDragging = true;
         m_lastMousePos = event->pos();
         setCursor(Qt::ClosedHandCursor);
@@ -157,22 +157,18 @@ void Canvas::mouseReleaseEvent(QMouseEvent *event)
 
 void Canvas::keyPressEvent(QKeyEvent *event)
 {
-    switch (event->key()) {
-        case Qt::Key_Delete:
-            // TODO: Delete selected items
-            break;
-        case Qt::Key_Z:
-            if (event->modifiers() & Qt::ControlModifier) {
-                if (event->modifiers() & Qt::ShiftModifier) {
-                    redo();
-                } else {
-                    undo();
-                }
-            }
-            break;
-        default:
-            QGraphicsView::keyPressEvent(event);
+    if (event->key() == Qt::Key_Space) {
+        m_spacePressed = true;
     }
+    QGraphicsView::keyPressEvent(event);
+}
+
+void Canvas::keyReleaseEvent(QKeyEvent *event)
+{
+    if (event->key() == Qt::Key_Space) {
+        m_spacePressed = false;
+    }
+    QGraphicsView::keyReleaseEvent(event);
 }
 
 void Canvas::drawBackground(QPainter *painter, const QRectF &rect)

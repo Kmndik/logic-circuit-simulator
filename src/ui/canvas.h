@@ -46,7 +46,8 @@ protected:
 
 private:
     void updateZoom();
-
+    
+    bool m_spacePressed = false;
     int m_gridSize;
     bool m_snapToGrid;
     bool m_showGrid;
