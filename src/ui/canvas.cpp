@@ -136,3 +136,33 @@ void Canvas::mouseMoveEvent(QMouseEvent *event)
 
     QGraphicsView::mouseMoveEvent(event);
 }
+
+void Canvas::mousePressEvent(QMouseEvent *event)
+{
+    if(event->button()==Qt::MiddleButton ||
+       (event->button()==Qt::LeftButton && event->modifiers()&Qt::SpaceBar)){
+
+        m_isDragging=true;
+        m_lastMousePos=event->pos();
+
+        setCursor(Qt::ClosedHandCursor);
+
+    }else{
+
+        QGraphicsView::mousePressEvent(event);
+
+    }
+}
+
+void Canvas::mouseReleaseEvent(QMouseEvent *event)
+{
+    if(event->button()==Qt::MiddleButton || m_isDragging){
+
+        m_isDragging=false;
+
+        setCursor(Qt::ArrowCursor);
+
+    }
+
+    QGraphicsView::mouseReleaseEvent(event);
+}
