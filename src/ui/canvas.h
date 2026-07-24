@@ -46,14 +46,14 @@ protected:
 
 private:
     void updateZoom();
-    
+
     bool m_spacePressed = false;
     int m_gridSize;
     bool m_snapToGrid;
     bool m_showGrid;
     qreal m_zoom;
     bool m_isDragging;
-    QPointF m_lastMousePos;
+    QPoint m_lastMousePos;
 };
 
 #endif
