@@ -26,3 +26,24 @@ Canvas::Canvas(QGraphicsScene *scene, QWidget *parent)
     setDragMode(QGraphicsView::RubberBandDrag);
     setAcceptDrops(true);
 }
+
+void Canvas::setGridSize(int size)
+{
+    m_gridSize = size;
+    viewport()->update();
+}
+
+int Canvas::gridSize() const
+{
+    return m_gridSize;
+}
+
+void Canvas::setSnapToGrid(bool snap)
+{
+    m_snapToGrid = snap;
+}
+
+bool Canvas::snapToGrid() const
+{
+    return m_snapToGrid;
+}
