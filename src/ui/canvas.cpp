@@ -1,0 +1,28 @@
+#include "canvas.h"
+#include <QWheelEvent>
+#include <QMouseEvent>
+#include <QKeyEvent>
+#include <QPainter>
+#include <QPen>
+#include <QBrush>
+#include <QDebug>
+
+Canvas::Canvas(QGraphicsScene *scene, QWidget *parent)
+        : QGraphicsView(scene, parent)
+        , m_gridSize(20)
+        , m_snapToGrid(true)
+        , m_showGrid(true)
+        , m_zoom(1.0)
+        , m_isDragging(false)
+{
+    setRenderHint(QPainter::Antialiasing);
+    setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
+    setResizeAnchor(QGraphicsView::AnchorUnderMouse);
+
+    setBackgroundBrush(QColor(240,240,240));
+    setDragMode(QGraphicsView::RubberBandDrag);
+    setAcceptDrops(true);
+}
