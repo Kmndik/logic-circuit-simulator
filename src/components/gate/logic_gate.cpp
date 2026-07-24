@@ -127,4 +127,22 @@ void LogicGate::drawComponent(QPainter *painter) {
 
     switch (m_gateType) {
     }
+    painter->drawPath(path);
+
+    painter->setPen(QPen(Qt::black,1.5));
+
+    for (Pin *pin : m_pins) {
+
+        QPointF relPos = pin->relativePosition();
+
+        QPointF bodyEdge;
+
+        if(relPos.x()<0)
+            bodyEdge = QPointF(-w, relPos.y());
+        else
+            bodyEdge = QPointF(w, relPos.y());
+
+        painter->drawLine(relPos, bodyEdge);
+
+    }
 }
