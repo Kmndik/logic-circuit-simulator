@@ -19,6 +19,7 @@ MainWindow::MainWindow(QWidget *parent)
     createMenus();
     createToolBar();
     createStatusBar();
+    createComponentLibrary();
 }
 
 MainWindow::~MainWindow()
@@ -153,4 +154,35 @@ void MainWindow::createStatusBar()
     // Grid info
     QLabel *gridInfo = new QLabel("Grid: 20px");
     statusBar->addPermanentWidget(gridInfo);
+}
+
+void MainWindow::createComponentLibrary()
+{
+    componentDock = new QDockWidget("Component Library", this);
+    componentDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+
+    componentList = new QListWidget(componentDock);
+    componentList->setViewMode(QListWidget::IconMode);
+    componentList->setIconSize(QSize(48, 48));
+    componentList->setSpacing(10);
+    componentList->setMovement(QListWidget::Static);
+
+    // Add basic components
+    QStringList components = {
+            "Resistor", "Capacitor", "Inductor",
+            "Voltage Source", "Ground",
+            "AND Gate", "OR Gate", "NOT Gate",
+            "XOR Gate", "NAND Gate", "NOR Gate",
+            "LED", "Switch", "Push Button",
+            "Wire"
+    };
+
+    for (const QString &comp : components) {
+        QListWidgetItem *item = new QListWidgetItem(comp);
+        // item->setIcon(QIcon(":/icons/" + comp.toLower() + ".png"));
+        componentList->addItem(item);
+    }
+
+    componentDock->setWidget(componentList);
+    addDockWidget(Qt::LeftDockWidgetArea, componentDock);
 }
