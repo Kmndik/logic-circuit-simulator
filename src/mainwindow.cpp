@@ -267,3 +267,41 @@ void MainWindow::onExit()
     close();
 }
 
+void MainWindow::onUndo()
+{
+    // TODO: Implement undo
+    canvas->undo();
+}
+
+void MainWindow::onRedo()
+{
+    // TODO: Implement redo
+    canvas->redo();
+}
+
+void MainWindow::onZoomIn()
+{
+    canvas->zoomIn();
+}
+
+void MainWindow::onZoomOut()
+{
+    canvas->zoomOut();
+}
+
+void MainWindow::onZoomReset()
+{
+    canvas->resetZoom();
+}
+
+void MainWindow::toggleGrid()
+{
+    showGrid = !showGrid;
+    canvas->showGridLines(showGrid);
+}
+
+void MainWindow::toggleSnapToGrid()
+{
+    snapToGrid = !snapToGrid;
+    canvas->setSnapToGrid(snapToGrid);
+}
