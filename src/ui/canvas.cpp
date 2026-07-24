@@ -47,3 +47,20 @@ bool Canvas::snapToGrid() const
 {
     return m_snapToGrid;
 }
+
+void Canvas::showGridLines(bool show)
+{
+    m_showGrid = show;
+    viewport()->update();
+}
+
+QPointF Canvas::snapToGridPoint(const QPointF &point) const
+{
+    if (!m_snapToGrid)
+        return point;
+
+    qreal x = qRound(point.x() / m_gridSize) * m_gridSize;
+    qreal y = qRound(point.y() / m_gridSize) * m_gridSize;
+
+    return QPointF(x,y);
+}
