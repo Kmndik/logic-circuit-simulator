@@ -220,7 +220,7 @@ void MainWindow::onNewProject()
 void MainWindow::onOpenProject()
 {
     QString fileName = QFileDialog::getOpenFileName(
-            this, "Open Project", "", "Circuit Files (*.circuit);;All Files (*)"
+            this, "Open Project", "", "Circuit Files (*.components);;All Files (*)"
     );
 
     if (!fileName.isEmpty()) {
@@ -238,7 +238,7 @@ void MainWindow::onSaveProject()
 void MainWindow::onSaveAsProject()
 {
     QString fileName = QFileDialog::getSaveFileName(
-            this, "Save Project As", "", "Circuit Files (*.circuit);;All Files (*)"
+            this, "Save Project As", "", "Circuit Files (*.components);;All Files (*)"
     );
 
     if (!fileName.isEmpty()) {

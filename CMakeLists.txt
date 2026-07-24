@@ -13,7 +13,7 @@ add_executable(${PROJECT_NAME}
         src/main.cpp
         src/mainwindow.cpp
         src/ui/canvas.cpp
-        )
+        src/components/pin.cpp src/components/pin.h)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
         Qt6::Core

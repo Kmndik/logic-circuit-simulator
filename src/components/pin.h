@@ -1,0 +1,8 @@
+//
+// Created by Hami on 7/24/2026.
+//
+
+#ifndef LOGIC_CIRCUIT_SIMULATOR_PIN_H
+#define LOGIC_CIRCUIT_SIMULATOR_PIN_H
+
+#endif //LOGIC_CIRCUIT_SIMULATOR_PIN_H
