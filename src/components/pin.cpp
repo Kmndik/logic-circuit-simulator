@@ -85,3 +85,12 @@ void Pin::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *) 
         painter->drawLine(-2, 2, 2, -2);
     }
 }
+
+void Pin::hoverEnterEvent(QGraphicsSceneHoverEvent *event)
+{
+    m_isMouseOver = true;
+    setCursor(Qt::PointingHandCursor);
+    emit hovered();
+    update();
+    QGraphicsObject::hoverEnterEvent(event);
+}
