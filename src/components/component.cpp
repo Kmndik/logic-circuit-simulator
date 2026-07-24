@@ -178,3 +178,16 @@ void Component::paint(QPainter *painter,
                       m_name);
 }
 
+void Component::addPin(Pin *pin)
+{
+    if (pin) {
+        pin->setParentItem(this);
+        m_pins.append(pin);
+    }
+}
+
+void Component::clearPins()
+{
+    qDeleteAll(m_pins);
+    m_pins.clear();
+}
