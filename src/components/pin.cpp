@@ -2,6 +2,7 @@
 #include <QGraphicsSceneHoverEvent>
 #include <QCursor>
 #include <QStyleOptionGraphicsItem>
+#include "component.h"
 
 Pin::Pin(const QString &name, PinType type, Component *parent)
         : QGraphicsObject(parent)
@@ -33,12 +34,6 @@ void Pin::setRelativePosition(const QPointF &pos)
     setPos(pos);
 }
 
-QRectF Pin::boundingRect() const
-{
-    return QRectF(-PIN_HOVER_RADIUS, -PIN_HOVER_RADIUS,
-                  PIN_HOVER_RADIUS * 2, PIN_HOVER_RADIUS * 2);
-}
-
 void Pin::connectWire(Wire *wire)
 {
     if (wire && !m_connectedWires.contains(wire)) {
@@ -51,7 +46,14 @@ void Pin::disconnectWire(Wire *wire)
     m_connectedWires.removeAll(wire);
 }
 
-void Pin::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *) {
+QRectF Pin::boundingRect() const
+{
+    return QRectF(-PIN_HOVER_RADIUS, -PIN_HOVER_RADIUS,
+                  PIN_HOVER_RADIUS * 2, PIN_HOVER_RADIUS * 2);
+}
+
+void Pin::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
+{
     painter->setRenderHint(QPainter::Antialiasing);
 
     QColor fillColor;
@@ -66,9 +68,10 @@ void Pin::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *) 
             fillColor = QColor(150, 150, 150);
             break;
     }
+
     if (m_isMouseOver) {
         painter->setPen(Qt::NoPen);
-        painter->setBrush(QColor(255, 255, 0, 100));
+        painter->setBrush(QColor(255, 255, 0, 100));  // زرد شفاف
         painter->drawEllipse(QPointF(0, 0), PIN_HOVER_RADIUS, PIN_HOVER_RADIUS);
     }
 
