@@ -22,8 +22,10 @@ Canvas::Canvas(QGraphicsScene *scene, QWidget *parent)
     setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
     setResizeAnchor(QGraphicsView::AnchorUnderMouse);
 
-    setBackgroundBrush(QColor(240,240,240));
+    setBackgroundBrush(QColor(240, 240, 240));
+
     setDragMode(QGraphicsView::RubberBandDrag);
+
     setAcceptDrops(true);
 }
 
@@ -54,6 +56,39 @@ void Canvas::showGridLines(bool show)
     viewport()->update();
 }
 
+void Canvas::zoomIn()
+{
+    scale(1.2, 1.2);
+    m_zoom *= 1.2;
+    updateZoom();
+}
+
+void Canvas::zoomOut()
+{
+    scale(1.0 / 1.2, 1.0 / 1.2);
+    m_zoom /= 1.2;
+    updateZoom();
+}
+
+void Canvas::resetZoom()
+{
+    resetTransform();
+    m_zoom = 1.0;
+    updateZoom();
+}
+
+void Canvas::undo()
+{
+    // TODO: Implement undo
+    qDebug() << "Undo called";
+}
+
+void Canvas::redo()
+{
+    // TODO: Implement redo
+    qDebug() << "Redo called";
+}
+
 QPointF Canvas::snapToGridPoint(const QPointF &point) const
 {
     if (!m_snapToGrid)
@@ -62,28 +97,7 @@ QPointF Canvas::snapToGridPoint(const QPointF &point) const
     qreal x = qRound(point.x() / m_gridSize) * m_gridSize;
     qreal y = qRound(point.y() / m_gridSize) * m_gridSize;
 
-    return QPointF(x,y);
-}
-
-void Canvas::zoomIn()
-{
-    scale(1.2,1.2);
-    m_zoom*=1.2;
-    updateZoom();
-}
-
-void Canvas::zoomOut()
-{
-    scale(1.0/1.2,1.0/1.2);
-    m_zoom/=1.2;
-    updateZoom();
-}
-
-void Canvas::resetZoom()
-{
-    resetTransform();
-    m_zoom=1.0;
-    updateZoom();
+    return QPointF(x, y);
 }
 
 void Canvas::updateZoom()
@@ -91,47 +105,29 @@ void Canvas::updateZoom()
     emit zoomChanged(m_zoom);
 }
 
-void Canvas::undo()
-{
-    qDebug()<<"Undo called";
-}
-
-void Canvas::redo()
-{
-    qDebug()<<"Redo called";
-}
-
 void Canvas::wheelEvent(QWheelEvent *event)
 {
-    if(event->modifiers() & Qt::ControlModifier){
-
-        if(event->angleDelta().y()>0)
+    if (event->modifiers() & Qt::ControlModifier) {
+        if (event->angleDelta().y() > 0) {
             zoomIn();
-        else
+        } else {
             zoomOut();
-
-    }else{
-
+        }
+    } else {
         QGraphicsView::wheelEvent(event);
-
     }
 }
 
 void Canvas::mouseMoveEvent(QMouseEvent *event)
 {
-    QPointF scenePos=mapToScene(event->pos());
-
+    QPointF scenePos = mapToScene(event->pos());
     emit mousePositionChanged(scenePos);
 
-    if(m_isDragging){
-
-        QPointF delta=mapToScene(event->pos())-mapToScene(m_lastMousePos);
-
-        horizontalScrollBar()->setValue(horizontalScrollBar()->value()-delta.x());
-        verticalScrollBar()->setValue(verticalScrollBar()->value()-delta.y());
-
-        m_lastMousePos=event->pos();
-
+    if (m_isDragging) {
+        QPointF delta = mapToScene(event->pos()) - mapToScene(m_lastMousePos);
+        horizontalScrollBar()->setValue(horizontalScrollBar()->value() - delta.x());
+        verticalScrollBar()->setValue(verticalScrollBar()->value() - delta.y());
+        m_lastMousePos = event->pos();
     }
 
     QGraphicsView::mouseMoveEvent(event);
@@ -139,29 +135,21 @@ void Canvas::mouseMoveEvent(QMouseEvent *event)
 
 void Canvas::mousePressEvent(QMouseEvent *event)
 {
-    if(event->button()==Qt::MiddleButton ||
-       (event->button()==Qt::LeftButton && event->modifiers()&Qt::SpaceBar)){
-
-        m_isDragging=true;
-        m_lastMousePos=event->pos();
-
+    if (event->button() == Qt::MiddleButton ||
+        (event->button() == Qt::LeftButton && event->modifiers() & Qt::SpaceBar)) {
+        m_isDragging = true;
+        m_lastMousePos = event->pos();
         setCursor(Qt::ClosedHandCursor);
-
-    }else{
-
+    } else {
         QGraphicsView::mousePressEvent(event);
-
     }
 }
 
 void Canvas::mouseReleaseEvent(QMouseEvent *event)
 {
-    if(event->button()==Qt::MiddleButton || m_isDragging){
-
-        m_isDragging=false;
-
+    if (event->button() == Qt::MiddleButton || m_isDragging) {
+        m_isDragging = false;
         setCursor(Qt::ArrowCursor);
-
     }
 
     QGraphicsView::mouseReleaseEvent(event);
@@ -169,28 +157,21 @@ void Canvas::mouseReleaseEvent(QMouseEvent *event)
 
 void Canvas::keyPressEvent(QKeyEvent *event)
 {
-    switch(event->key()){
-
+    switch (event->key()) {
         case Qt::Key_Delete:
+            // TODO: Delete selected items
             break;
-
         case Qt::Key_Z:
-
-            if(event->modifiers()&Qt::ControlModifier){
-
-                if(event->modifiers()&Qt::ShiftModifier)
+            if (event->modifiers() & Qt::ControlModifier) {
+                if (event->modifiers() & Qt::ShiftModifier) {
                     redo();
-                else
+                } else {
                     undo();
-
+                }
             }
-
             break;
-
         default:
-
             QGraphicsView::keyPressEvent(event);
-
     }
 }
 
@@ -203,26 +184,21 @@ void Canvas::drawBackground(QPainter *painter, const QRectF &rect)
 
     painter->save();
 
-    // Draw grid
     QPen gridPen(QColor(200, 200, 200), 1);
     painter->setPen(gridPen);
 
-    // Calculate visible grid area
     int left = static_cast<int>(rect.left());
     int top = static_cast<int>(rect.top());
     int right = static_cast<int>(rect.right());
     int bottom = static_cast<int>(rect.bottom());
 
-    // Adjust to grid
     left = left - (left % m_gridSize);
     top = top - (top % m_gridSize);
 
-    // Draw vertical lines
     for (int x = left; x <= right; x += m_gridSize) {
         painter->drawLine(x, top, x, bottom);
     }
 
-    // Draw horizontal lines
     for (int y = top; y <= bottom; y += m_gridSize) {
         painter->drawLine(left, y, right, y);
     }
