@@ -20,6 +20,7 @@ MainWindow::MainWindow(QWidget *parent)
     createToolBar();
     createStatusBar();
     createComponentLibrary();
+    createPropertiesPanel();
 }
 
 MainWindow::~MainWindow()
@@ -185,4 +186,16 @@ void MainWindow::createComponentLibrary()
 
     componentDock->setWidget(componentList);
     addDockWidget(Qt::LeftDockWidgetArea, componentDock);
+}
+
+void MainWindow::createPropertiesPanel()
+{
+    propertiesDock = new QDockWidget("Properties", this);
+    propertiesDock->setAllowedAreas(Qt::RightDockWidgetArea);
+
+    QWidget *propertiesWidget = new QWidget();
+    // TODO: Add property editors here
+
+    propertiesDock->setWidget(propertiesWidget);
+    addDockWidget(Qt::RightDockWidgetArea, propertiesDock);
 }
