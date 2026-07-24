@@ -64,3 +64,29 @@ QPointF Canvas::snapToGridPoint(const QPointF &point) const
 
     return QPointF(x,y);
 }
+
+void Canvas::zoomIn()
+{
+    scale(1.2,1.2);
+    m_zoom*=1.2;
+    updateZoom();
+}
+
+void Canvas::zoomOut()
+{
+    scale(1.0/1.2,1.0/1.2);
+    m_zoom/=1.2;
+    updateZoom();
+}
+
+void Canvas::resetZoom()
+{
+    resetTransform();
+    m_zoom=1.0;
+    updateZoom();
+}
+
+void Canvas::updateZoom()
+{
+    emit zoomChanged(m_zoom);
+}
