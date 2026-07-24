@@ -6,8 +6,9 @@
 #include <QPointF>
 #include <QWheelEvent>
 #include <QMouseEvent>
-#include <QPainter>
+#include <QKeyEvent>
 #include <QScrollBar>
+#include <QPainter>
 
 class Canvas : public QGraphicsView
 {
@@ -43,17 +44,18 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
+    void keyReleaseEvent(QKeyEvent *event) override;
     void drawBackground(QPainter *painter, const QRectF &rect) override;
 
 private:
     void updateZoom();
 
-    bool m_spacePressed = false;
     int m_gridSize;
     bool m_snapToGrid;
     bool m_showGrid;
     qreal m_zoom;
     bool m_isDragging;
+    bool m_spacePressed = false;
     QPoint m_lastMousePos;
 };
 
