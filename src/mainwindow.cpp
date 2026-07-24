@@ -21,6 +21,7 @@ MainWindow::MainWindow(QWidget *parent)
     createStatusBar();
     createComponentLibrary();
     createPropertiesPanel();
+    connectSignals();
 }
 
 MainWindow::~MainWindow()
@@ -198,4 +199,20 @@ void MainWindow::createPropertiesPanel()
 
     propertiesDock->setWidget(propertiesWidget);
     addDockWidget(Qt::RightDockWidgetArea, propertiesDock);
+}
+
+void MainWindow::connectSignals()
+{
+    connect(canvas, &Canvas::mousePositionChanged, this, &MainWindow::updatePositionLabel);
+    connect(canvas, &Canvas::zoomChanged, this, &MainWindow::updateZoomLabel);
+}
+
+void MainWindow::updatePositionLabel(const QPointF &pos)
+{
+    positionLabel->setText(QString("Position: (%1, %2)").arg(pos.x()).arg(pos.y()));
+}
+
+void MainWindow::updateZoomLabel(qreal zoom)
+{
+    zoomLabel->setText(QString("Zoom: %1%").arg(static_cast<int>(zoom * 100)));
 }
