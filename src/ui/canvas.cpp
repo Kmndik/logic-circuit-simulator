@@ -90,3 +90,13 @@ void Canvas::updateZoom()
 {
     emit zoomChanged(m_zoom);
 }
+
+void Canvas::undo()
+{
+    qDebug()<<"Undo called";
+}
+
+void Canvas::redo()
+{
+    qDebug()<<"Redo called";
+}
