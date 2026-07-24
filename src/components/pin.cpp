@@ -50,3 +50,21 @@ void Pin::disconnectWire(Wire *wire)
 {
     m_connectedWires.removeAll(wire);
 }
+
+void Pin::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *) {
+    painter->setRenderHint(QPainter::Antialiasing);
+
+    QColor fillColor;
+    switch (m_state) {
+        case LogicState::LOW:
+            fillColor = QColor(0, 120, 215);
+            break;
+        case LogicState::HIGH:
+            fillColor = QColor(220, 50, 50);
+            break;
+        case LogicState::UNDEFINED:
+            fillColor = QColor(150, 150, 150);
+            break;
+    }
+// TODO : the code is incomplete
+}
