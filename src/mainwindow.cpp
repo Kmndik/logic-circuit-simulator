@@ -216,3 +216,54 @@ void MainWindow::updateZoomLabel(qreal zoom)
 {
     zoomLabel->setText(QString("Zoom: %1%").arg(static_cast<int>(zoom * 100)));
 }
+
+// Slot implementations
+void MainWindow::onNewProject()
+{
+    QMessageBox::StandardButton reply = QMessageBox::question(
+            this, "New Project",
+            "Create a new project? Unsaved changes will be lost.",
+            QMessageBox::Yes | QMessageBox::No
+    );
+
+    if (reply == QMessageBox::Yes) {
+        scene->clear();
+        setWindowTitle("Logic Circuit Simulator - Untitled");
+    }
+}
+
+void MainWindow::onOpenProject()
+{
+    QString fileName = QFileDialog::getOpenFileName(
+            this, "Open Project", "", "Circuit Files (*.circuit);;All Files (*)"
+    );
+
+    if (!fileName.isEmpty()) {
+        // TODO: Load project
+        setWindowTitle("Logic Circuit Simulator - " + QFileInfo(fileName).fileName());
+    }
+}
+
+void MainWindow::onSaveProject()
+{
+    // TODO: Save project
+    QMessageBox::information(this, "Save", "Save functionality will be implemented soon.");
+}
+
+void MainWindow::onSaveAsProject()
+{
+    QString fileName = QFileDialog::getSaveFileName(
+            this, "Save Project As", "", "Circuit Files (*.circuit);;All Files (*)"
+    );
+
+    if (!fileName.isEmpty()) {
+        // TODO: Save project to file
+        setWindowTitle("Logic Circuit Simulator - " + QFileInfo(fileName).fileName());
+    }
+}
+
+void MainWindow::onExit()
+{
+    close();
+}
+
