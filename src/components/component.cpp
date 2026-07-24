@@ -133,3 +133,23 @@ QPainterPath Component::shape() const
     return path;
 }
 
+void Component::paint(QPainter *painter,
+                      const QStyleOptionGraphicsItem *option,
+                      QWidget *) {
+    painter->setRenderHint(QPainter::Antialiasing);
+
+    painter->save();
+
+    if (m_mirroredH)
+        painter->scale(-1, 1);
+
+    if (m_mirroredV)
+        painter->scale(1, -1);
+
+    painter->rotate(m_rotation);
+
+    drawComponent(painter);
+
+    painter->restore();
+
+}
