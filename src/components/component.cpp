@@ -152,4 +152,29 @@ void Component::paint(QPainter *painter,
 
     painter->restore();
 
+    if (m_selected || (option->state & QStyle::State_Selected)) {
+
+        painter->setPen(QPen(QColor(0,120,215),2,Qt::DashLine));
+        painter->setBrush(Qt::NoBrush);
+
+        painter->drawRect(boundingRect().adjusted(2,2,-2,-2));
+
+    }
+
+    painter->setPen(Qt::black);
+
+    QFont font = painter->font();
+
+    font.setPointSize(8);
+
+    painter->setFont(font);
+
+    QRectF textRect = boundingRect();
+
+    textRect.moveTop(boundingRect().bottom()+2);
+
+    painter->drawText(textRect,
+                      Qt::AlignHCenter | Qt::AlignTop,
+                      m_name);
 }
+
