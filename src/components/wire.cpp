@@ -19,13 +19,10 @@ void Wire::setStartPin(Pin *pin)
     if (m_startPin) {
         m_startPin->disconnectWire(this);
     }
-
     m_startPin = pin;
-
     if (pin) {
         pin->connectWire(this);
     }
-
     update();
 }
 
@@ -34,13 +31,10 @@ void Wire::setEndPin(Pin *pin)
     if (m_endPin) {
         m_endPin->disconnectWire(this);
     }
-
     m_endPin = pin;
-
     if (pin) {
         pin->connectWire(this);
     }
-
     update();
 }
 
@@ -91,7 +85,6 @@ QPainterPath Wire::shape() const
     }
 
     QPointF start = m_startPin->scenePos();
-
     path.moveTo(start);
 
     for (const QPointF &p : m_points) {
@@ -102,7 +95,6 @@ QPainterPath Wire::shape() const
 
     QPainterPathStroker stroker;
     stroker.setWidth(8);
-
     return stroker.createStroke(path);
 }
 
@@ -116,18 +108,15 @@ void Wire::drawComponent(QPainter *painter)
     QPointF end = m_endPin->scenePos();
 
     QColor wireColor;
-
     LogicState state = m_startPin->state();
 
     switch (state) {
         case LogicState::HIGH:
             wireColor = QColor(220, 50, 50);
             break;
-
         case LogicState::LOW:
             wireColor = QColor(0, 120, 215);
             break;
-
         case LogicState::UNDEFINED:
         default:
             wireColor = QColor(80, 80, 80);
@@ -137,7 +126,6 @@ void Wire::drawComponent(QPainter *painter)
     painter->setBrush(Qt::NoBrush);
 
     QPainterPath path;
-
     path.moveTo(mapFromScene(start));
 
     for (const QPointF &p : m_points) {
@@ -145,6 +133,5 @@ void Wire::drawComponent(QPainter *painter)
     }
 
     path.lineTo(mapFromScene(end));
-
     painter->drawPath(path);
 }
