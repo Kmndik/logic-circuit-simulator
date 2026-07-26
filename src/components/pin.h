@@ -28,7 +28,7 @@ public:
     explicit Pin(const QString &name, PinType type, Component *parent);
 
     QString name() const { return m_name; }
-    PinType type() const { return m_type; }
+    PinType pinType() const { return m_type; }
     LogicState state() const { return m_state; }
     Component* parentComponent() const { return m_parentComponent; }
 

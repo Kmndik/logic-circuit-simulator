@@ -44,7 +44,6 @@ Pin* Component::pinByName(const QString &name) const
 
 void Component::rotate(int degrees)
 {
-    // فقط مضارب 90
     int normalized = (degrees % 360 + 360) % 360;
     if (normalized % 90 != 0) return;
 
@@ -146,7 +145,6 @@ void Component::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
         painter->drawRect(boundingRect().adjusted(2, 2, -2, -2));
     }
 
-    // رسم نام قطعه
     painter->setPen(Qt::black);
     QFont font = painter->font();
     font.setPointSize(8);
