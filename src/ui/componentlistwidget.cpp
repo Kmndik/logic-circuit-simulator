@@ -3,6 +3,10 @@
 #include <QDataStream>
 #include <QByteArray>
 
+#include <QIODevice>
+#include <QPainter>
+#include <QPixmap>
+
 ComponentListWidget::ComponentListWidget(QWidget *parent)
         : QListWidget(parent)
 {
