@@ -9,6 +9,12 @@
 #include <QKeyEvent>
 #include <QScrollBar>
 #include <QPainter>
+#include <QDragEnterEvent>
+#include <QDragMoveEvent>
+#include <QDropEvent>
+#include <QMimeData>
+
+class Component;
 
 class Canvas : public QGraphicsView
 {
@@ -39,10 +45,6 @@ signals:
     void zoomChanged(qreal zoom);
 
 protected:
-    void dragEnterEvent(QDragEnterEvent *event) override;
-    void dragMoveEvent(QDragMoveEvent *event) override;
-    void dropEvent(QDropEvent *event) override;
-
     void wheelEvent(QWheelEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
@@ -51,8 +53,14 @@ protected:
     void keyReleaseEvent(QKeyEvent *event) override;
     void drawBackground(QPainter *painter, const QRectF &rect) override;
 
+    void dragEnterEvent(QDragEnterEvent *event) override;
+    void dragMoveEvent(QDragMoveEvent *event) override;
+    void dropEvent(QDropEvent *event) override;
+
 private:
     void updateZoom();
+
+    Component* createComponentFromMimeData(const QMimeData *data, const QPointF &pos);
 
     int m_gridSize;
     bool m_snapToGrid;
