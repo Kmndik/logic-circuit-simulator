@@ -135,5 +135,16 @@ void Wire::drawComponent(QPainter *painter)
 
     painter->setPen(QPen(wireColor, 2.5));
     painter->setBrush(Qt::NoBrush);
-}
 
+    QPainterPath path;
+
+    path.moveTo(mapFromScene(start));
+
+    for (const QPointF &p : m_points) {
+        path.lineTo(mapFromScene(p));
+    }
+
+    path.lineTo(mapFromScene(end));
+
+    painter->drawPath(path);
+}
