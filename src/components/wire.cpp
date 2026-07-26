@@ -64,3 +64,45 @@ void Wire::updateLogic()
     }
 }
 
+QRectF Wire::boundingRect() const
+{
+    if (!m_startPin || !m_endPin) {
+        return QRectF();
+    }
+
+    QPointF start = m_startPin->scenePos();
+    QPointF end = m_endPin->scenePos();
+
+    QRectF rect = QRectF(start, end).normalized();
+
+    for (const QPointF &p : m_points) {
+        rect = rect.united(QRectF(p, p));
+    }
+
+    return rect.adjusted(-5, -5, 5, 5);
+}
+
+QPainterPath Wire::shape() const
+{
+    QPainterPath path;
+
+    if (!m_startPin || !m_endPin) {
+        return path;
+    }
+
+    QPointF start = m_startPin->scenePos();
+
+    path.moveTo(start);
+
+    for (const QPointF &p : m_points) {
+        path.lineTo(p);
+    }
+
+    path.lineTo(m_endPin->scenePos());
+
+    QPainterPathStroker stroker;
+    stroker.setWidth(8);
+
+    return stroker.createStroke(path);
+}
+
