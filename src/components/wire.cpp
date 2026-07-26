@@ -44,3 +44,23 @@ void Wire::setEndPin(Pin *pin)
     update();
 }
 
+void Wire::addPoint(const QPointF &point)
+{
+    m_points.append(point);
+    update();
+}
+
+void Wire::clearPoints()
+{
+    m_points.clear();
+    update();
+}
+
+void Wire::updateLogic()
+{
+    if (m_startPin && m_endPin) {
+        LogicState state = m_startPin->state();
+        m_endPin->setState(state);
+    }
+}
+
