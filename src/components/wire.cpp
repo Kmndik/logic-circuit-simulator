@@ -106,3 +106,34 @@ QPainterPath Wire::shape() const
     return stroker.createStroke(path);
 }
 
+void Wire::drawComponent(QPainter *painter)
+{
+    if (!m_startPin || !m_endPin) {
+        return;
+    }
+
+    QPointF start = m_startPin->scenePos();
+    QPointF end = m_endPin->scenePos();
+
+    QColor wireColor;
+
+    LogicState state = m_startPin->state();
+
+    switch (state) {
+        case LogicState::HIGH:
+            wireColor = QColor(220, 50, 50);
+            break;
+
+        case LogicState::LOW:
+            wireColor = QColor(0, 120, 215);
+            break;
+
+        case LogicState::UNDEFINED:
+        default:
+            wireColor = QColor(80, 80, 80);
+    }
+
+    painter->setPen(QPen(wireColor, 2.5));
+    painter->setBrush(Qt::NoBrush);
+}
+
