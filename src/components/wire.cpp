@@ -14,4 +14,33 @@ Wire::Wire(QGraphicsItem *parent)
     setZValue(0);
 }
 
+void Wire::setStartPin(Pin *pin)
+{
+    if (m_startPin) {
+        m_startPin->disconnectWire(this);
+    }
+
+    m_startPin = pin;
+
+    if (pin) {
+        pin->connectWire(this);
+    }
+
+    update();
+}
+
+void Wire::setEndPin(Pin *pin)
+{
+    if (m_endPin) {
+        m_endPin->disconnectWire(this);
+    }
+
+    m_endPin = pin;
+
+    if (pin) {
+        pin->connectWire(this);
+    }
+
+    update();
+}
 
