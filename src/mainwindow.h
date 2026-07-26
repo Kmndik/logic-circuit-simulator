@@ -15,6 +15,7 @@
 #include <QSpinBox>
 
 class Canvas;
+class ComponentListWidget;
 
 class MainWindow : public QMainWindow
 {
@@ -46,7 +47,7 @@ private:
     QMenu *simulateMenu;
 
     QDockWidget *componentDock;
-    QListWidget *componentList;
+    ComponentListWidget *componentList;
 
     QDockWidget *propertiesDock;
 

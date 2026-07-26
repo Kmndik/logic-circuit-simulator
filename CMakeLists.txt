@@ -13,7 +13,13 @@ add_executable(${PROJECT_NAME}
         src/main.cpp
         src/mainwindow.cpp
         src/ui/canvas.cpp
-        src/components/pin.cpp src/components/pin.h src/ui/componentlistwidget.cpp src/ui/componentlistwidget.h)
+        src/ui/componentlistwidget.cpp
+        src/components/component.cpp
+        src/components/pin.cpp
+        src/components/wire.cpp
+        src/components/gate/logic_gate.cpp
+        src/components/gate/and_gate.cpp
+        )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
         Qt6::Core

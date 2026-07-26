@@ -4,6 +4,7 @@
 #include <QMessageBox>
 #include <QFileDialog>
 #include <QCloseEvent>
+#include "ui/componentlistwidget.h"
 
 MainWindow::MainWindow(QWidget *parent)
         : QMainWindow(parent)
@@ -160,25 +161,31 @@ void MainWindow::createComponentLibrary()
     componentDock = new QDockWidget("Component Library", this);
     componentDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
 
-    componentList = new QListWidget(componentDock);
+    componentList = new ComponentListWidget(componentDock);
     componentList->setViewMode(QListWidget::IconMode);
     componentList->setIconSize(QSize(48, 48));
     componentList->setSpacing(10);
     componentList->setMovement(QListWidget::Static);
 
-    // Add basic components
-    QStringList components = {
-            "Resistor", "Capacitor", "Inductor",
-            "Voltage Source", "Ground",
-            "AND Gate", "OR Gate", "NOT Gate",
-            "XOR Gate", "NAND Gate", "NOR Gate",
-            "LED", "Switch", "Push Button",
-            "Wire"
+    // ساختار دسته‌بندی شده
+    struct ComponentItem {
+        QString displayName;
+        QString internalType;
     };
 
-    for (const QString &comp : components) {
-        QListWidgetItem *item = new QListWidgetItem(comp);
-        componentList->addItem(item);
+    QList<ComponentItem> items = {
+            {"AND Gate", "AndGate"},
+            {"OR Gate", "OrGate"},
+            {"NOT Gate", "NotGate"},
+            {"XOR Gate", "XorGate"},
+            {"NAND Gate", "NandGate"},
+            {"NOR Gate", "NorGate"},
+    };
+
+    for (const auto &item : items) {
+        QListWidgetItem *listItem = new QListWidgetItem(item.displayName);
+        listItem->setData(Qt::UserRole, item.internalType);
+        componentList->addItem(listItem);
     }
 
     componentDock->setWidget(componentList);
