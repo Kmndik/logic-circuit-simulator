@@ -7,6 +7,13 @@
 #include <QBrush>
 #include <QDebug>
 
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QMimeData>
+#include "components/component.h"
+#include "components/gate/logic_gate.h"
+#include "components/gate/and_gate.h"
+
 Canvas::Canvas(QGraphicsScene *scene, QWidget *parent)
         : QGraphicsView(scene, parent)
         , m_gridSize(20)
@@ -201,4 +208,73 @@ void Canvas::drawBackground(QPainter *painter, const QRectF &rect)
     }
 
     painter->restore();
+}
+
+void Canvas::dragEnterEvent(QDragEnterEvent *event)
+{
+    if (event->mimeData()->hasFormat("application/x-component")) {
+        event->acceptProposedAction();
+    } else {
+        event->ignore();
+    }
+}
+
+void Canvas::dragMoveEvent(QDragMoveEvent *event)
+{
+    if (event->mimeData()->hasFormat("application/x-component")) {
+        event->acceptProposedAction();
+    } else {
+        event->ignore();
+    }
+}
+
+void Canvas::dropEvent(QDropEvent *event)
+{
+    if (event->mimeData()->hasFormat("application/x-component")) {
+        QPointF scenePos = mapToScene(event->position().toPoint());
+
+        // Snap to grid
+        if (m_snapToGrid) {
+            scenePos = snapToGridPoint(scenePos);
+        }
+
+        Component *comp = createComponentFromMimeData(event->mimeData(), scenePos);
+        if (comp) {
+            comp->setPos(scenePos);
+            scene()->addItem(comp);
+            event->acceptProposedAction();
+        }
+    }
+}
+
+Component* Canvas::createComponentFromMimeData(const QMimeData *data, const QPointF &pos)
+{
+    QByteArray itemData = data->data("application/x-component");
+    QDataStream dataStream(&itemData, QIODevice::ReadOnly);
+
+    QString componentType;
+    dataStream >> componentType;
+
+    Component *comp = nullptr;
+
+    if (componentType == "AndGate") {
+        comp = new AndGate();
+    } else if (componentType == "OrGate") {
+        comp = new LogicGate(LogicGate::OR);
+        comp->setName("OR");
+    } else if (componentType == "NotGate") {
+        comp = new LogicGate(LogicGate::NOT);
+        comp->setName("NOT");
+    } else if (componentType == "XorGate") {
+        comp = new LogicGate(LogicGate::XOR);
+        comp->setName("XOR");
+    } else if (componentType == "NandGate") {
+        comp = new LogicGate(LogicGate::NAND);
+        comp->setName("NAND");
+    } else if (componentType == "NorGate") {
+        comp = new LogicGate(LogicGate::NOR);
+        comp->setName("NOR");
+    }
+
+    return comp;
 }
