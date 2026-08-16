@@ -56,7 +56,7 @@ LogicState LogicGate::computeOutput()
 {
     QList<LogicState> inputs;
     for (Pin *pin : m_pins) {
-        if (pin->type() == PinType::INPUT) {
+        if (static_cast<PinType>(pin->type()) == PinType::INPUT) {
             inputs.append(pin->state());
         }
     }

@@ -71,7 +71,7 @@ void Pin::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 
     if (m_isMouseOver) {
         painter->setPen(Qt::NoPen);
-        painter->setBrush(QColor(255, 255, 0, 100));  // زرد شفاف
+        painter->setBrush(QColor(255, 255, 0, 100));
         painter->drawEllipse(QPointF(0, 0), PIN_HOVER_RADIUS, PIN_HOVER_RADIUS);
     }
 
