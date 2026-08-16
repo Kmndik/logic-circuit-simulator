@@ -13,6 +13,7 @@
 #include <QListWidget>
 #include <QSlider>
 #include <QSpinBox>
+#include "components/component.h"
 
 class Canvas;
 class ComponentListWidget;
@@ -34,6 +35,9 @@ private:
     void createPropertiesPanel();
     void connectSignals();
 
+    QString m_selectedComponentType;
+    bool m_isPlacingComponent;
+
     // UI Components
     Canvas *canvas;
     QGraphicsScene *scene;
@@ -54,6 +58,8 @@ private:
     QStatusBar *statusBar;
     QLabel *positionLabel;
     QLabel *zoomLabel;
+
+    Component* createComponentFromType(const QString &type);
 
     // Grid settings
     bool showGrid;
@@ -82,6 +88,9 @@ private slots:
 
     void updatePositionLabel(const QPointF &pos);
     void updateZoomLabel(qreal zoom);
+    void onComponentSelected(const QString &componentType);
+
+    void onCanvasClicked(const QPointF &pos);
 };
 
 #endif

@@ -7,6 +7,7 @@
 #include <QBrush>
 #include <QDebug>
 
+#include <QDataStream>
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QMimeData>
@@ -148,9 +149,19 @@ void Canvas::mousePressEvent(QMouseEvent *event)
         m_isDragging = true;
         m_lastMousePos = event->pos();
         setCursor(Qt::ClosedHandCursor);
-    } else {
-        QGraphicsView::mousePressEvent(event);
+    } else if (event->button() == Qt::LeftButton) {
+
+        QPointF scenePos = mapToScene(event->pos());
+
+        // Snap to grid
+        if (m_snapToGrid) {
+            scenePos = snapToGridPoint(scenePos);
+        }
+
+        emit componentPlaced(scenePos);
     }
+
+    QGraphicsView::mousePressEvent(event);
 }
 
 void Canvas::mouseReleaseEvent(QMouseEvent *event)
@@ -209,72 +220,62 @@ void Canvas::drawBackground(QPainter *painter, const QRectF &rect)
 
     painter->restore();
 }
-
 void Canvas::dragEnterEvent(QDragEnterEvent *event)
 {
-    if (event->mimeData()->hasFormat("application/x-component")) {
+    if (event->mimeData()->hasFormat("application/x-component"))
         event->acceptProposedAction();
-    } else {
+    else
         event->ignore();
-    }
 }
 
 void Canvas::dragMoveEvent(QDragMoveEvent *event)
 {
-    if (event->mimeData()->hasFormat("application/x-component")) {
+    if (event->mimeData()->hasFormat("application/x-component"))
+        event->acceptProposedAction();
+    else
+        event->ignore();
+}
+
+void Canvas::dropEvent(QDropEvent *event)
+{
+    if (!event->mimeData()->hasFormat("application/x-component")) {
+        event->ignore();
+        return;
+    }
+
+    QPointF scenePos = mapToScene(event->position().toPoint());
+    if (m_snapToGrid)
+        scenePos = snapToGridPoint(scenePos);
+
+    Component *comp = createComponentFromMimeData(event->mimeData(), scenePos);
+    if (comp) {
+        scene()->addItem(comp);
+        comp->setPos(scenePos);
         event->acceptProposedAction();
     } else {
         event->ignore();
     }
 }
 
-void Canvas::dropEvent(QDropEvent *event)
+Component* Canvas::createComponentFromMimeData(const QMimeData *data, const QPointF &)
 {
-    if (event->mimeData()->hasFormat("application/x-component")) {
-        QPointF scenePos = mapToScene(event->position().toPoint());
+    QByteArray encoded = data->data("application/x-component");
+    QDataStream stream(&encoded, QIODevice::ReadOnly);
+    QString type;
+    stream >> type;
 
-        // Snap to grid
-        if (m_snapToGrid) {
-            scenePos = snapToGridPoint(scenePos);
-        }
+    LogicGate::GateType gateType;
+    QString name;
 
-        Component *comp = createComponentFromMimeData(event->mimeData(), scenePos);
-        if (comp) {
-            comp->setPos(scenePos);
-            scene()->addItem(comp);
-            event->acceptProposedAction();
-        }
-    }
-}
+    if      (type == "AndGate")  { gateType = LogicGate::AND;  name = "AND"; }
+    else if (type == "OrGate")   { gateType = LogicGate::OR;   name = "OR"; }
+    else if (type == "NotGate")  { gateType = LogicGate::NOT;  name = "NOT"; }
+    else if (type == "XorGate")  { gateType = LogicGate::XOR;  name = "XOR"; }
+    else if (type == "NandGate") { gateType = LogicGate::NAND; name = "NAND"; }
+    else if (type == "NorGate")  { gateType = LogicGate::NOR;  name = "NOR"; }
+    else return nullptr;
 
-Component* Canvas::createComponentFromMimeData(const QMimeData *data, const QPointF &pos)
-{
-    QByteArray itemData = data->data("application/x-component");
-    QDataStream dataStream(&itemData, QIODevice::ReadOnly);
-
-    QString componentType;
-    dataStream >> componentType;
-
-    Component *comp = nullptr;
-
-    if (componentType == "AndGate") {
-        comp = new AndGate();
-    } else if (componentType == "OrGate") {
-        comp = new LogicGate(LogicGate::OR);
-        comp->setName("OR");
-    } else if (componentType == "NotGate") {
-        comp = new LogicGate(LogicGate::NOT);
-        comp->setName("NOT");
-    } else if (componentType == "XorGate") {
-        comp = new LogicGate(LogicGate::XOR);
-        comp->setName("XOR");
-    } else if (componentType == "NandGate") {
-        comp = new LogicGate(LogicGate::NAND);
-        comp->setName("NAND");
-    } else if (componentType == "NorGate") {
-        comp = new LogicGate(LogicGate::NOR);
-        comp->setName("NOR");
-    }
-
-    return comp;
+    LogicGate *gate = new LogicGate(gateType);
+    gate->setName(name);
+    return gate;
 }

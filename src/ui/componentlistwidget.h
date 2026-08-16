@@ -2,7 +2,6 @@
 #define COMPONENTLISTWIDGET_H
 
 #include <QListWidget>
-#include <QMimeData>
 
 class ComponentListWidget : public QListWidget
 {
@@ -11,10 +10,11 @@ Q_OBJECT
 public:
     explicit ComponentListWidget(QWidget *parent = nullptr);
 
+signals:
+    void componentSelected(const QString &componentType);
+
 protected:
-    void startDrag(Qt::DropActions supportedActions) override;
-    QMimeData* mimeData(const QList<QListWidgetItem*> &items) const override;
-    QStringList mimeTypes() const override;
+    void mousePressEvent(QMouseEvent *event) override;
 };
 
 #endif

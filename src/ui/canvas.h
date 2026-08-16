@@ -43,11 +43,11 @@ public:
 signals:
     void mousePositionChanged(const QPointF &pos);
     void zoomChanged(qreal zoom);
+    void componentPlaced(const QPointF &pos);
 
 protected:
     void wheelEvent(QWheelEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
-    void mousePressEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     void keyReleaseEvent(QKeyEvent *event) override;
@@ -57,6 +57,7 @@ protected:
     void dragMoveEvent(QDragMoveEvent *event) override;
     void dropEvent(QDropEvent *event) override;
 
+    void mousePressEvent(QMouseEvent *event) override;
 private:
     void updateZoom();
 

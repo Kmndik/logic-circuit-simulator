@@ -1,58 +1,22 @@
 #include "componentlistwidget.h"
-#include <QDrag>
-#include <QDataStream>
-#include <QByteArray>
-
-#include <QIODevice>
-#include <QPainter>
-#include <QPixmap>
+#include <QMouseEvent>
 
 ComponentListWidget::ComponentListWidget(QWidget *parent)
         : QListWidget(parent)
 {
-    setDragEnabled(true);
-    setDragDropMode(QAbstractItemView::DragOnly);
+    setSelectionMode(QAbstractItemView::SingleSelection);
+    setMouseTracking(true);
 }
 
-QStringList ComponentListWidget::mimeTypes() const
+void ComponentListWidget::mousePressEvent(QMouseEvent *event)
 {
-    return QStringList() << "application/x-component";
-}
+    QListWidget::mousePressEvent(event);
 
-QMimeData* ComponentListWidget::mimeData(const QList<QListWidgetItem*> &items) const
-{
-    QMimeData *mimeData = new QMimeData();
-
-    if (!items.isEmpty()) {
-        QByteArray itemData;
-        QDataStream dataStream(&itemData, QIODevice::WriteOnly);
-
-        QString itemType = items.first()->data(Qt::UserRole).toString();
-        dataStream << itemType;
-
-        mimeData->setData("application/x-component", itemData);
+    if (event->button() == Qt::LeftButton) {
+        QListWidgetItem *item = itemAt(event->pos());
+        if (item) {
+            QString componentType = item->data(Qt::UserRole).toString();
+            emit componentSelected(componentType);
+        }
     }
-
-    return mimeData;
-}
-
-void ComponentListWidget::startDrag(Qt::DropActions supportedActions)
-{
-    QListWidgetItem *item = currentItem();
-    if (!item) return;
-
-    QMimeData *mimeData = this->mimeData(QList<QListWidgetItem*>() << item);
-
-    QDrag *drag = new QDrag(this);
-    drag->setMimeData(mimeData);
-
-    QPixmap pixmap(64, 64);
-    pixmap.fill(Qt::transparent);
-    QPainter painter(&pixmap);
-    painter.setPen(Qt::black);
-    painter.drawText(pixmap.rect(), Qt::AlignCenter, item->text());
-    painter.end();
-    drag->setPixmap(pixmap);
-
-    drag->exec(supportedActions);
 }

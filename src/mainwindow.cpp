@@ -5,6 +5,7 @@
 #include <QFileDialog>
 #include <QCloseEvent>
 #include "ui/componentlistwidget.h"
+#include "components/gate/logic_gate.h"
 
 MainWindow::MainWindow(QWidget *parent)
         : QMainWindow(parent)
@@ -12,6 +13,7 @@ MainWindow::MainWindow(QWidget *parent)
         , gridSize(20)
         , snapToGrid(true)
         , currentZoom(1.0)
+        , m_isPlacingComponent(false)
 {
     setWindowTitle("Logic Circuit Simulator");
     setMinimumSize(1200, 800);
@@ -164,28 +166,24 @@ void MainWindow::createComponentLibrary()
     componentList = new ComponentListWidget(componentDock);
     componentList->setViewMode(QListWidget::IconMode);
     componentList->setIconSize(QSize(48, 48));
-    componentList->setSpacing(10);
+    componentList->setGridSize(QSize(110, 70));
+    componentList->setSpacing(8);
     componentList->setMovement(QListWidget::Static);
 
-    // ساختار دسته‌بندی شده
-    struct ComponentItem {
-        QString displayName;
-        QString internalType;
+    struct ComponentEntry { QString displayName; QString internalType; };
+    const QList<ComponentEntry> entries = {
+            {"AND",  "AndGate"},
+            {"OR",   "OrGate"},
+            {"NOT",  "NotGate"},
+            {"XOR",  "XorGate"},
+            {"NAND", "NandGate"},
+            {"NOR",  "NorGate"},
     };
 
-    QList<ComponentItem> items = {
-            {"AND Gate", "AndGate"},
-            {"OR Gate", "OrGate"},
-            {"NOT Gate", "NotGate"},
-            {"XOR Gate", "XorGate"},
-            {"NAND Gate", "NandGate"},
-            {"NOR Gate", "NorGate"},
-    };
-
-    for (const auto &item : items) {
-        QListWidgetItem *listItem = new QListWidgetItem(item.displayName);
-        listItem->setData(Qt::UserRole, item.internalType);
-        componentList->addItem(listItem);
+    for (const ComponentEntry &entry : entries) {
+        QListWidgetItem *item = new QListWidgetItem(entry.displayName);
+        item->setData(Qt::UserRole, entry.internalType);   // <-- خط حیاتی
+        componentList->addItem(item);
     }
 
     componentDock->setWidget(componentList);
@@ -208,6 +206,65 @@ void MainWindow::connectSignals()
 {
     connect(canvas, &Canvas::mousePositionChanged, this, &MainWindow::updatePositionLabel);
     connect(canvas, &Canvas::zoomChanged, this, &MainWindow::updateZoomLabel);
+    connect(componentList, &ComponentListWidget::componentSelected,
+            this, &MainWindow::onComponentSelected);
+    connect(canvas, &Canvas::componentPlaced, this, &MainWindow::onCanvasClicked);
+}
+
+void MainWindow::onCanvasClicked(const QPointF &pos)
+{
+    if (!m_isPlacingComponent || m_selectedComponentType.isEmpty()) {
+        return;
+    }
+
+    Component *comp = createComponentFromType(m_selectedComponentType);
+
+    if (comp) {
+        comp->setPos(pos);
+        scene->addItem(comp);
+
+        m_isPlacingComponent = false;
+        m_selectedComponentType.clear();
+        canvas->setCursor(Qt::ArrowCursor);
+        statusBar->showMessage("Component placed", 2000);
+    }
+}
+
+Component* MainWindow::createComponentFromType(const QString &type)
+{
+    Component *comp = nullptr;
+
+    if (type == "AndGate") {
+        comp = new LogicGate(LogicGate::AND);
+        comp->setName("AND");
+    } else if (type == "OrGate") {
+        comp = new LogicGate(LogicGate::OR);
+        comp->setName("OR");
+    } else if (type == "NotGate") {
+        comp = new LogicGate(LogicGate::NOT);
+        comp->setName("NOT");
+    } else if (type == "XorGate") {
+        comp = new LogicGate(LogicGate::XOR);
+        comp->setName("XOR");
+    } else if (type == "NandGate") {
+        comp = new LogicGate(LogicGate::NAND);
+        comp->setName("NAND");
+    } else if (type == "NorGate") {
+        comp = new LogicGate(LogicGate::NOR);
+        comp->setName("NOR");
+    }
+
+    return comp;
+}
+
+void MainWindow::onComponentSelected(const QString &componentType)
+{
+    m_selectedComponentType = componentType;
+    m_isPlacingComponent = true;
+
+    canvas->setCursor(Qt::CrossCursor);
+
+    statusBar->showMessage(QString("Click on canvas to place %1").arg(componentType), 3000);
 }
 
 void MainWindow::onNewProject()
