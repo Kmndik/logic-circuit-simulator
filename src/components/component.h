@@ -62,6 +62,8 @@ protected:
     void addPin(Pin *pin);
     void clearPins();
 
+    QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;
+    void updatePinTransforms();
     QString m_name;
     ComponentType m_type;
     QList<Pin*> m_pins;

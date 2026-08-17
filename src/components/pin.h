@@ -32,6 +32,7 @@ public:
     LogicState state() const { return m_state; }
     Component* parentComponent() const { return m_parentComponent; }
 
+    QPointF basePosition() const { return m_relativePos; }
     void setState(LogicState state);
     void setRelativePosition(const QPointF &pos);
     QPointF relativePosition() const { return m_relativePos; }

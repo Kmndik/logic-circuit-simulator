@@ -12,6 +12,27 @@ Wire::Wire(QGraphicsItem *parent)
     m_type = Component::Wire;
     setFlag(QGraphicsItem::ItemIsSelectable);
     setZValue(0);
+    setFlag(QGraphicsItem::ItemIsMovable, false);
+}
+
+void Wire::buildOrthogonalPath()
+{
+    m_points.clear();
+
+    if (m_startPin && m_endPin) {
+        QPointF s = m_startPin->scenePos();
+        QPointF e = m_endPin->scenePos();
+
+        if (qAbs(s.x() - e.x()) > 1 && qAbs(s.y() - e.y()) > 1)
+            m_points.append(QPointF(e.x(), s.y()));
+    }
+    refresh();
+}
+
+void Wire::refresh()
+{
+    prepareGeometryChange();
+    update();
 }
 
 void Wire::setStartPin(Pin *pin)

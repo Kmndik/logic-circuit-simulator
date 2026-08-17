@@ -13,8 +13,10 @@
 #include <QDragMoveEvent>
 #include <QDropEvent>
 #include <QMimeData>
+#include <QGraphicsPathItem>
 
 class Component;
+class Pin;
 
 class Canvas : public QGraphicsView
 {
@@ -40,10 +42,15 @@ public:
 
     QPointF snapToGridPoint(const QPointF &point) const;
 
+    void setPlacingMode(bool placing);
+
 signals:
     void mousePositionChanged(const QPointF &pos);
     void zoomChanged(qreal zoom);
     void componentPlaced(const QPointF &pos);
+
+    void placingCancelled();
+    void statusMessage(const QString &msg);
 
 protected:
     void wheelEvent(QWheelEvent *event) override;
@@ -70,6 +77,16 @@ private:
     bool m_isDragging;
     bool m_spacePressed = false;
     QPoint m_lastMousePos;
+
+    void startWireFromPin(Pin *pin);
+    void finishWireAtPin(Pin *pin);
+    void cancelWire();
+    void deleteSelectedItems();
+    void updateWirePreview(const QPointF &mouseScenePos);
+
+    bool m_placingMode = false;
+    Pin *m_activeWirePin = nullptr;
+    QGraphicsPathItem *m_previewItem = nullptr;
 };
 
 #endif

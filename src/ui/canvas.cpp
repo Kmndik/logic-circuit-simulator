@@ -15,6 +15,11 @@
 #include "components/gate/logic_gate.h"
 #include "components/gate/and_gate.h"
 
+#include <QSet>
+#include <QGraphicsPathItem>
+#include "components/pin.h"
+#include "components/wire.h"
+
 Canvas::Canvas(QGraphicsScene *scene, QWidget *parent)
         : QGraphicsView(scene, parent)
         , m_gridSize(20)
@@ -131,8 +136,10 @@ void Canvas::mouseMoveEvent(QMouseEvent *event)
     QPointF scenePos = mapToScene(event->pos());
     emit mousePositionChanged(scenePos);
 
+    if (m_activeWirePin)
+        updateWirePreview(scenePos);
+
     if (m_isDragging) {
-        // Handle panning
         QPointF delta = mapToScene(event->pos()) - mapToScene(m_lastMousePos);
         horizontalScrollBar()->setValue(horizontalScrollBar()->value() - delta.x());
         verticalScrollBar()->setValue(verticalScrollBar()->value() - delta.y());
@@ -149,16 +156,43 @@ void Canvas::mousePressEvent(QMouseEvent *event)
         m_isDragging = true;
         m_lastMousePos = event->pos();
         setCursor(Qt::ClosedHandCursor);
-    } else if (event->button() == Qt::LeftButton) {
+        event->accept();
+        return;
+    }
 
+    if (event->button() == Qt::LeftButton) {
         QPointF scenePos = mapToScene(event->pos());
 
-        // Snap to grid
-        if (m_snapToGrid) {
-            scenePos = snapToGridPoint(scenePos);
+        if (m_placingMode) {
+            if (m_snapToGrid) scenePos = snapToGridPoint(scenePos);
+            emit componentPlaced(scenePos);
+            event->accept();
+            return;
         }
 
-        emit componentPlaced(scenePos);
+        QGraphicsItem *hit = scene()->itemAt(scenePos, transform());
+        Pin *pin = qobject_cast<Pin*>(reinterpret_cast<QObject *>(hit));
+
+        if (pin) {
+            if (!m_activeWirePin)
+                startWireFromPin(pin);
+            else
+                finishWireAtPin(pin);
+            event->accept();
+            return;
+        }
+
+        if (m_activeWirePin) {
+            cancelWire();
+            event->accept();
+            return;
+        }
+    }
+
+    if (event->button() == Qt::RightButton && m_activeWirePin) {
+        cancelWire();
+        event->accept();
+        return;
     }
 
     QGraphicsView::mousePressEvent(event);
@@ -176,10 +210,29 @@ void Canvas::mouseReleaseEvent(QMouseEvent *event)
 
 void Canvas::keyPressEvent(QKeyEvent *event)
 {
-    if (event->key() == Qt::Key_Space) {
-        m_spacePressed = true;
+    switch (event->key()) {
+        case Qt::Key_Delete:
+            deleteSelectedItems();
+            break;
+
+        case Qt::Key_Escape:
+            if (m_activeWirePin)
+                cancelWire();
+            else if (m_placingMode)
+                    emit placingCancelled();
+            break;
+
+        case Qt::Key_R:
+            for (QGraphicsItem *item : scene()->selectedItems()) {
+                Component *comp = qgraphicsitem_cast<Component*>(item);
+                if (comp && !qgraphicsitem_cast<Wire*>(comp))
+                    comp->rotate(90);
+            }
+            break;
+
+        default:
+            QGraphicsView::keyPressEvent(event);
     }
-    QGraphicsView::keyPressEvent(event);
 }
 
 void Canvas::keyReleaseEvent(QKeyEvent *event)
@@ -278,4 +331,114 @@ Component* Canvas::createComponentFromMimeData(const QMimeData *data, const QPoi
     LogicGate *gate = new LogicGate(gateType);
     gate->setName(name);
     return gate;
+}
+
+void Canvas::setPlacingMode(bool placing)
+{
+    m_placingMode = placing;
+    if (placing) cancelWire();
+}
+
+void Canvas::startWireFromPin(Pin *pin)
+{
+    m_activeWirePin = pin;
+
+    m_previewItem = new QGraphicsPathItem();
+    m_previewItem->setPen(QPen(QColor(0, 120, 215), 2, Qt::DashLine));
+    m_previewItem->setZValue(5);
+    scene()->addItem(m_previewItem);
+
+    emit statusMessage("Wiring: click another pin (Esc to cancel)");
+}
+
+void Canvas::finishWireAtPin(Pin *pin)
+{
+    if (pin == m_activeWirePin) { cancelWire(); return; }
+
+    Pin *out = nullptr;
+    Pin *in  = nullptr;
+
+    if (m_activeWirePin->pinType() == PinType::OUTPUT && pin->pinType() == PinType::INPUT) {
+        out = m_activeWirePin; in = pin;
+    } else if (m_activeWirePin->pinType() == PinType::INPUT && pin->pinType() == PinType::OUTPUT) {
+        out = pin; in = m_activeWirePin;
+    } else {
+        emit statusMessage("Invalid connection: wire must go OUTPUT -> INPUT");
+        cancelWire();
+        return;
+    }
+
+    Wire *wire = new Wire();
+    scene()->addItem(wire);
+    wire->setStartPin(out);
+    wire->setEndPin(in);
+    wire->buildOrthogonalPath();
+
+    cancelWire();
+    emit statusMessage("Wire connected");
+}
+
+void Canvas::cancelWire()
+{
+    m_activeWirePin = nullptr;
+    if (m_previewItem) {
+        scene()->removeItem(m_previewItem);
+        delete m_previewItem;
+        m_previewItem = nullptr;
+    }
+}
+
+void Canvas::updateWirePreview(const QPointF &mouseScenePos)
+{
+    if (!m_previewItem || !m_activeWirePin) return;
+
+    QPointF s = m_activeWirePin->scenePos();
+    QPointF e = mouseScenePos;
+    if (m_snapToGrid) e = snapToGridPoint(e);
+
+    QPainterPath path;
+    path.moveTo(s);
+    if (qAbs(s.x() - e.x()) > 1 && qAbs(s.y() - e.y()) > 1)
+        path.lineTo(e.x(), s.y());
+    path.lineTo(e);
+
+    m_previewItem->setPath(path);
+}
+
+void Canvas::deleteSelectedItems()
+{
+    cancelWire();
+
+    QList<QGraphicsItem*> toDelete = scene()->selectedItems();
+
+    for (QGraphicsItem *item : scene()->selectedItems()) {
+        Component *comp = qgraphicsitem_cast<Component*>(item);
+        if (!comp) continue;
+        for (Pin *pin : comp->pins())
+            for (Wire *w : pin->connectedWires())
+                if (!toDelete.contains(w))
+                    toDelete.append(w);
+    }
+
+    QSet<QGraphicsItem*> deletedItems;
+
+    for (QGraphicsItem *item : toDelete) {
+        Wire *w = qgraphicsitem_cast<Wire*>(item);
+        if (w) {
+            w->setStartPin(nullptr);
+            w->setEndPin(nullptr);
+            scene()->removeItem(w);
+            delete w;
+            deletedItems.insert(item);
+        }
+    }
+
+    for (QGraphicsItem *item : toDelete) {
+        if (deletedItems.contains(item)) continue;
+        Component *comp = qgraphicsitem_cast<Component*>(item);
+        if (comp) {
+            scene()->removeItem(comp);
+            delete comp;
+        }
+    }
 }

@@ -1,4 +1,7 @@
 #include "component.h"
+#include "pin.h"
+#include "wire.h"
+
 #include <QPainter>
 #include <QStyleOptionGraphicsItem>
 #include <QGraphicsScene>
@@ -44,22 +47,20 @@ Pin* Component::pinByName(const QString &name) const
 
 void Component::rotate(int degrees)
 {
-    int normalized = (degrees % 360 + 360) % 360;
+    int normalized = ((degrees % 360) + 360) % 360;
     if (normalized % 90 != 0) return;
 
     prepareGeometryChange();
-    m_rotation = normalized;
+    m_rotation = (m_rotation + normalized) % 360;
+    updatePinTransforms();
     update();
-
-    if (scene()) {
-        scene()->update();
-    }
 }
 
 void Component::mirrorHorizontal()
 {
     prepareGeometryChange();
     m_mirroredH = !m_mirroredH;
+    updatePinTransforms();
     update();
 }
 
@@ -67,7 +68,37 @@ void Component::mirrorVertical()
 {
     prepareGeometryChange();
     m_mirroredV = !m_mirroredV;
+    updatePinTransforms();
     update();
+}
+
+void Component::updatePinTransforms()
+{
+    for (Pin *pin : m_pins) {
+        QPointF p = pin->basePosition();
+
+        if (m_mirroredH) p.setX(-p.x());
+        if (m_mirroredV) p.setY(-p.y());
+
+        for (int i = 0; i < m_rotation / 90; ++i)
+            p = QPointF(p.y(), -p.x());
+
+        pin->setPos(p);
+    }
+}
+
+QVariant Component::itemChange(GraphicsItemChange change, const QVariant &value)
+{
+    if (change == ItemPositionHasChanged) {
+        for (int i = 0; i < m_pins.size(); ++i) {
+            Pin *pin = m_pins.at(i);
+            int wireCount = pin->connectedWires().size();
+            for (int j = 0; j < wireCount; ++j) {
+                pin->connectedWires().at(j)->buildOrthogonalPath();
+            }
+        }
+    }
+    return QGraphicsItem::itemChange(change, value);
 }
 
 void Component::snapToGrid(int gridSize)
@@ -153,6 +184,22 @@ void Component::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
     QRectF textRect = boundingRect();
     textRect.moveTop(boundingRect().bottom() + 2);
     painter->drawText(textRect, Qt::AlignHCenter | Qt::AlignTop, m_name);
+
+    if (m_type != ComponentType::Wire) {
+        if (m_selected || (option->state & QStyle::State_Selected)) {
+            painter->setPen(QPen(QColor(0, 120, 215), 2, Qt::DashLine));
+            painter->setBrush(Qt::NoBrush);
+            painter->drawRect(boundingRect().adjusted(2, 2, -2, -2));
+        }
+
+        painter->setPen(Qt::black);
+        QFont font = painter->font();
+        font.setPointSize(8);
+        painter->setFont(font);
+        QRectF textRect = boundingRect();
+        textRect.moveTop(boundingRect().bottom() + 2);
+        painter->drawText(textRect, Qt::AlignHCenter | Qt::AlignTop, m_name);
+    }
 }
 
 void Component::addPin(Pin *pin)

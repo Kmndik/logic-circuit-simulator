@@ -209,6 +209,17 @@ void MainWindow::connectSignals()
     connect(componentList, &ComponentListWidget::componentSelected,
             this, &MainWindow::onComponentSelected);
     connect(canvas, &Canvas::componentPlaced, this, &MainWindow::onCanvasClicked);
+
+    connect(canvas, &Canvas::statusMessage, this, [this](const QString &msg) {
+        statusBar->showMessage(msg, 3000);
+    });
+
+    connect(canvas, &Canvas::placingCancelled, this, [this] {
+        m_isPlacingComponent = false;
+        m_selectedComponentType.clear();
+        canvas->setPlacingMode(false);
+        canvas->setCursor(Qt::ArrowCursor);
+    });
 }
 
 void MainWindow::onCanvasClicked(const QPointF &pos)
@@ -228,6 +239,8 @@ void MainWindow::onCanvasClicked(const QPointF &pos)
         canvas->setCursor(Qt::ArrowCursor);
         statusBar->showMessage("Component placed", 2000);
     }
+
+    canvas->setPlacingMode(false);
 }
 
 Component* MainWindow::createComponentFromType(const QString &type)
@@ -265,6 +278,8 @@ void MainWindow::onComponentSelected(const QString &componentType)
     canvas->setCursor(Qt::CrossCursor);
 
     statusBar->showMessage(QString("Click on canvas to place %1").arg(componentType), 3000);
+
+    canvas->setPlacingMode(true);
 }
 
 void MainWindow::onNewProject()

@@ -24,6 +24,9 @@ public:
     QRectF boundingRect() const override;
     QPainterPath shape() const override;
 
+    void buildOrthogonalPath();
+    void refresh();
+
 protected:
     void drawComponent(QPainter *painter) override;
     void setupPins() override {}
